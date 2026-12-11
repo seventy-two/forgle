@@ -6,11 +6,9 @@ import { BLADES, bladeById, outline, outlinePath, pointLength, TIP_STYLES } from
 import { STEELS, steelById } from "../steels.js";
 import { newBar } from "../forge.js";
 
-const days = (n) => Array.from({ length: n }, (_, d) => dayKey(new Date(Date.UTC(2026, 9, 15 + d))));
+const days = (n) => Array.from({ length: n }, (_, d) => dayKey(new Date(Date.UTC(2026, 9, 15 + d, 12))));
 
-test("the day is the UTC date", () => {
-  assert.equal(dayKey(new Date("2026-10-15T23:59:59Z")), "2026-10-15");
-  assert.equal(dayKey(new Date("2026-10-16T00:00:00Z")), "2026-10-16");
+test("the day is numbered from the first", () => {
   assert.equal(dayNumber("2026-10-15"), 1);
 });
 

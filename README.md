@@ -1,6 +1,6 @@
 # forgle
 
-A daily sword-forging game. Every UTC day brings a new commission (a blade,
+A daily sword-forging game. Every day (from 5am UK time) brings a new commission (a blade,
 its steel, its size and shape) to forge, grind, harden and temper, much as
 on Forged in Fire, with some of the busy heat management of RuneScape's
 Giants' Foundry. Then the blade is tested: paper, a hardwood post, rope, and
@@ -133,7 +133,7 @@ a line of squares to share.
 
 It's a static page with no server.
 
-- `game.js`: the daily commission (seeded by the UTC date) and scoring.
+- `game.js`: the daily commission (seeded by the date; the day moves on at 5am UK time) and scoring.
   The blades come round in a shuffled cycle, once each time round: the
   first 12 for the first 36 days, then all 20 from #37 (20 Nov 2026), so
   earlier days stay as they were. A commission's looks (a pattern-welded

@@ -47,10 +47,41 @@ function shuffle(arr, rand) {
 const between = (rand, [lo, hi]) => lo + (hi - lo) * rand();
 const round = (x, step) => Math.round(x / step) * step;
 
-// dayKey is the UTC date of t as YYYY-MM-DD; everyone gets the same
-// commission on the same UTC day.
+// DAY_START_HOUR is when the game's day moves on, UK time: a day runs from
+// 5am to 5am the next morning, as on the dailies tracker.
+export const DAY_START_HOUR = 5;
+
+const ukClock = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Europe/London", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", hourCycle: "h23",
+});
+
+// ukParts is t's UK date and hour, as numbers: { year, month, day, hour }.
+function ukParts(t) {
+  return Object.fromEntries(ukClock.formatToParts(t).filter((p) => p.type !== "literal").map((p) => [p.type, Number(p.value)]));
+}
+
+// addDays moves a YYYY-MM-DD key n calendar days on (back, if n < 0).
+export function addDays(key, n) {
+  return new Date(Date.parse(key) + n * 86400000).toISOString().slice(0, 10);
+}
+
+// dayKey is the game's day at t as YYYY-MM-DD: the UK date, except before
+// 5am UK time, when it is still the day before. Everyone gets the same game
+// on the same day, in GMT or BST.
 export function dayKey(t = new Date()) {
-  return t.toISOString().slice(0, 10);
+  const p = ukParts(t);
+  const key = `${p.year}-${String(p.month).padStart(2, "0")}-${String(p.day).padStart(2, "0")}`;
+  return p.hour < DAY_START_HOUR ? addDays(key, -1) : key;
+}
+
+// msUntilNextDay is how long from now until the next day starts, at the
+// next 5am UK time.
+export function msUntilNextDay(now = new Date()) {
+  const [y, m, d] = addDays(dayKey(now), 1).split("-").map(Number);
+  // 5am UK is 5am UTC in GMT and 4am UTC in BST (clocks never change near 5am).
+  const gmt = Date.UTC(y, m - 1, d, DAY_START_HOUR);
+  const at = ukParts(new Date(gmt)).hour === DAY_START_HOUR ? gmt : gmt - 3600000;
+  return at - now.getTime();
 }
 
 // pastKey reads an earlier day from a page's hash: "#12" (puzzle 12) or
@@ -172,8 +203,3 @@ export function forgeScore(c, bar) {
   };
 }
 
-// msUntilNextDay is how long until the next UTC day's commission.
-export function msUntilNextDay(now = new Date()) {
-  const next = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1);
-  return next - now.getTime();
-}
